@@ -21,40 +21,74 @@ function getDaysFromPeriod(period) {
   }
 }
 
+
 async function fetchAndRenderChart(symbol, days) {
   try {
-    const quoteRes = await fetch(`https://financialmodelingprep.com/api/v3/quote/${symbol}?apikey=${apiKey}`);
+    const baseURL = "https://financialmodelingprep.com/stable";
+    symbol = symbol.trim().toUpperCase();
+
+    // Fetch stock quote
+    const quoteRes = await fetch(
+      `${baseURL}/quote?symbol=${encodeURIComponent(symbol)}&apikey=${apiKey}`
+    );
+
+    if (!quoteRes.ok) {
+      throw new Error(`Quote API Error: ${quoteRes.status}`);
+    }
+
     const quoteData = await quoteRes.json();
-    if (!quoteData || quoteData.length === 0) {
-      alert("Invalid stock symbol.");
+
+    if (!Array.isArray(quoteData) || quoteData.length === 0) {
+      alert("Invalid stock symbol or unavailable data.");
       return;
     }
 
     const companyName = quoteData[0].name;
     const latestPrice = quoteData[0].price;
 
-    const historyRes = await fetch(`https://financialmodelingprep.com/api/v3/historical-price-full/${symbol}?serietype=line&apikey=${apiKey}`);
+    // Calculate date range
+    const to = new Date();
+    const from = new Date();
+
+    from.setDate(from.getDate() - days);
+
+    const fromDate = from.toISOString().split("T")[0];
+    const toDate = to.toISOString().split("T")[0];
+
+    // Fetch historical data
+    const historyRes = await fetch(
+      `${baseURL}/historical-price-eod/full?symbol=${encodeURIComponent(symbol)}&from=${fromDate}&to=${toDate}&apikey=${apiKey}`
+    );
+
+    if (!historyRes.ok) {
+      throw new Error(`History API Error: ${historyRes.status}`);
+    }
+
     const historyData = await historyRes.json();
-    if (!historyData.historical || historyData.historical.length === 0) {
-      alert("No historical data found for that symbol.");
+
+    if (!Array.isArray(historyData) || historyData.length === 0) {
+      alert("No historical data found.");
       return;
     }
 
-    const historical = historyData.historical.slice(0, days).reverse();
+    const historical = historyData.sort(
+      (a, b) => new Date(a.date) - new Date(b.date)
+    );
+
     const labels = historical.map(item => item.date);
     const prices = historical.map(item => item.close);
 
-    document.getElementById("priceDisplay").innerHTML = `
-          <div>Stock: <strong>${companyName}</strong> (${symbol})</div>
-          <div>Latest Price: <strong>$${latestPrice.toFixed(2)}</strong></div>
-        `;
+    document.getElementById("priceDisplay").textContent =
+      `Stock: ${companyName} (${symbol}) | Latest Price: $${latestPrice.toFixed(2)}`;
 
     renderChart(symbol, labels, prices);
+
   } catch (err) {
-    alert("Error fetching stock data.");
     console.error(err);
+    alert(err.message);
   }
 }
+
 
 function renderChart(symbol, labels, prices) {
   const ctx = document.getElementById("stockChart").getContext("2d");
@@ -110,4 +144,4 @@ setInterval(() => {
     const days = getDaysFromPeriod(period);
     fetchAndRenderChart(symbol, days);
   }
-}, 30000);
+}, 900000);
