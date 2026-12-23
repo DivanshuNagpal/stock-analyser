@@ -23,10 +23,7 @@ function SearchBar({ onSearch }) {
                  px-4 py-3 max-w-md
                  focus-within:border-emerald-500"
     >
-      <button type="submit" aria-label="Search" className="cursor-pointer">
-        <Search size={20} className="text-zinc-400" />
-      </button>
-
+      
       <input
         type="text"
         placeholder="Search stocks..."
@@ -34,6 +31,11 @@ function SearchBar({ onSearch }) {
         onChange={(e) => setSearch(e.target.value)}
         className="bg-transparent outline-none text-white w-full"
       />
+
+      <button type="submit" aria-label="Search" className="cursor-pointer">
+        <Search size={20} className="text-zinc-400" />
+      </button>
+
     </form>
   );
 }
