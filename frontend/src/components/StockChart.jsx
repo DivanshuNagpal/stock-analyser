@@ -21,7 +21,13 @@ ChartJS.register(
   Legend
 );
 
-function StockChart({ labels, prices, isPositive, chartRef }) {
+function StockChart({
+  labels,
+  prices,
+  isPositive,
+  chartRef,
+  symbol
+}) {
 
   const color = isPositive ? "#10b981" : "#ef4444";
 
@@ -30,7 +36,7 @@ function StockChart({ labels, prices, isPositive, chartRef }) {
 
     datasets: [
       {
-        label: "Reliance Industries",
+        label: symbol,
         data: prices,
         borderColor: color,
 

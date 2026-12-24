@@ -1,7 +1,7 @@
-import { Bell, Moon } from "lucide-react";
+import { Bell, Moon, RefreshCw } from "lucide-react";
 import SearchBar from "./SearchBar";
 
-function Navbar({ onSearch }) {
+function Navbar({ onSearch, marketStatus, onRefresh }) {
   return (
     <header className="flex items-center justify-between
                        gap-6 pb-6 border-b border-zinc-800">
@@ -11,6 +11,49 @@ function Navbar({ onSearch }) {
       </div>
 
       <div className="flex items-center gap-6">
+
+        {/* Market Status */}
+
+<div
+  title={marketStatus?.reason}
+  className={`flex items-center gap-2 px-3 py-2
+              rounded-full text-xs font-medium
+              whitespace-nowrap ${
+    marketStatus?.status === "Open"
+      ? "bg-emerald-500/10 text-emerald-400"
+      : marketStatus?.status === "Closed"
+      ? "bg-red-500/10 text-red-400"
+      : "bg-zinc-800 text-zinc-400"
+  }`}
+>
+
+  <span
+    className={`w-2 h-2 rounded-full ${
+      marketStatus?.status === "Open"
+        ? "bg-emerald-500 animate-pulse"
+        : marketStatus?.status === "Closed"
+        ? "bg-red-500"
+        : "bg-zinc-500"
+    }`}
+  />
+
+  {marketStatus
+    ? `Market ${marketStatus.status}`
+    : "Status unavailable"}
+
+</div>
+
+{/* Manual Refresh */}
+
+<button
+  onClick={onRefresh}
+  title="Refresh market data"
+  aria-label="Refresh market data"
+  className="text-zinc-400 hover:text-emerald-400
+             transition-colors cursor-pointer"
+>
+  <RefreshCw size={20} />
+</button>
 
         {/* Theme Button */}
         <button

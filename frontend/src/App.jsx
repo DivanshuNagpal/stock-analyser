@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
 import MarketOverview from "./components/MarketOverview";
 import StockPerformance from "./components/StockPerformance";
+import useMarketStatus from "./hooks/useMarketStatus";
 
 const pageHeadings = {
   Dashboard: "Indian Market Overview",
@@ -16,11 +17,33 @@ const pageHeadings = {
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [selectedStock, setSelectedStock] = useState("");
+  const marketStatus = useMarketStatus();
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const handleSearch = (symbol) => {
     setSelectedStock(symbol);
     setActivePage("Stock Analysis");
   };
+
+  const handleRefresh = () => {
+  setRefreshKey((prev) => prev + 1);
+};
+
+const isOpen = marketStatus?.isOpen;
+
+useEffect(() => {
+
+  if (!isOpen) return;
+
+  const interval = setInterval(() => {
+
+    setRefreshKey((prev) => prev + 1);
+
+  }, 60000);
+
+  return () => clearInterval(interval);
+
+}, [isOpen]);
 
   return (
     <div className="flex min-h-screen bg-zinc-950 text-white">
@@ -32,7 +55,11 @@ function App() {
 
       <main className="flex-1 min-w-0 p-8">
 
-        <Navbar onSearch={handleSearch} />
+        <Navbar
+  onSearch={handleSearch}
+  marketStatus={marketStatus}
+  onRefresh={handleRefresh}
+/>
 
         <h1 className="text-3xl font-semibold mt-8">
           {activePage}
@@ -44,27 +71,26 @@ function App() {
 
         {/* Dashboard */}
         {activePage === "Dashboard" && (
-          <>
-            <MarketOverview />
-            <StockPerformance />
-          </>
-        )}
+  <>
+    <MarketOverview refreshKey={refreshKey} />
+
+    <StockPerformance refreshKey={refreshKey} />
+  </>
+)}
 
         {/* Stock Analysis */}
-        {activePage === "Stock Analysis" && selectedStock && (
-          <div className="mt-6 bg-zinc-900 border border-zinc-800
-                          rounded-xl p-6">
-
-            <p className="text-zinc-400 text-sm">
-              Selected Stock
-            </p>
-
-            <h3 className="text-3xl font-bold text-emerald-500 mt-2">
-              {selectedStock}
-            </h3>
-
-          </div>
-        )}
+        {activePage === "Stock Analysis" && (
+  selectedStock ? (
+    <StockPerformance
+      symbol={selectedStock}
+      refreshKey={refreshKey}
+    />
+  ) : (
+    <p className="text-zinc-500 mt-6">
+      Search for a stock to begin.
+    </p>
+  )
+)}
 
       </main>
     </div>
